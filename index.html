@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Septem Labs</title>
+<meta name="description" content="Septem Labs — coming soon.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2305060a'/%3E%3Ctext x='50' y='72' font-family='monospace' font-size='64' font-weight='700' text-anchor='middle' fill='%2300ffb2'%3E7%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#05060a;--fg:#e8ecf4;--dim:#6b7385;--acc:#00ffb2;--acc2:#7a5cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+body{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.grain{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%)}
+main{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.tag{font-size:12px;letter-spacing:.35em;color:var(--dim);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:in 1s .3s forwards}
+.tag b{color:var(--acc);font-weight:400}
+h1{font-size:clamp(56px,14vw,140px);font-weight:800;letter-spacing:-.04em;line-height:.9;position:relative;opacity:0;animation:in 1.2s .6s forwards}
+h1 span{display:block}
+h1 .l2{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;white-space:pre;pointer-events:none;opacity:0}
+.glitch h1::before{opacity:.8;color:var(--acc);transform:translate(3px,-2px);clip-path:inset(20% 0 55% 0)}
+.glitch h1::after{opacity:.8;color:var(--acc2);transform:translate(-3px,2px);clip-path:inset(60% 0 10% 0)}
+.soon{margin-top:40px;font-size:clamp(14px,2.4vw,20px);color:var(--fg);letter-spacing:.2em;opacity:0;animation:in 1s 1.4s forwards}
+.soon .p{color:var(--acc)}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--acc);vertical-align:-.15em;margin-left:4px;animation:blink 1s steps(1) infinite}
+footer{position:fixed;bottom:18px;left:0;right:0;z-index:2;display:flex;justify-content:space-between;padding:0 24px;font-size:11px;color:var(--dim);letter-spacing:.15em;opacity:0;animation:in 1s 2s forwards}
+footer .ok::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;box-shadow:0 0 8px var(--acc);animation:pulse 2s infinite}
+@keyframes in{to{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{opacity:.3}}
+@media (max-width:520px){footer{font-size:10px;padding:0 16px}footer .hide{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="grain"></div><div class="vignette"></div>
+<main>
+  <div class="tag">// <b>vii</b> · experimental software</div>
+  <h1 data-t="SEPTEM&#10;LABS"><span>SEPTEM</span><span class="l2">LABS</span></h1>
+  <p class="soon"><span class="p">&gt;</span> <span id="t"></span><span class="cur"></span></p>
+</main>
+<footer><span class="ok">SYSTEMS ONLINE</span><span class="hide" id="clk">--:--:--</span><span>septemlabs.dev</span></footer>
+<script>
+(()=>{
+const c=document.getElementById('c'),x=c.getContext('2d'),R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h,d,pts=[],m={x:-9999,y:-9999};
+function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+ const n=Math.round(Math.min(140,w*h/9000));pts=[];for(let i=0;i<n;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});}
+addEventListener('resize',size);addEventListener('pointermove',e=>{m.x=e.clientX;m.y=e.clientY});addEventListener('pointerleave',()=>{m.x=m.y=-9999});
+size();let t=0;
+function hept(cx,cy,r,rot,a){x.beginPath();for(let i=0;i<=7;i++){const g=rot+i*2*Math.PI/7-Math.PI/2;x.lineTo(cx+r*Math.cos(g),cy+r*Math.sin(g))}x.strokeStyle=`rgba(0,255,178,${a})`;x.lineWidth=1;x.stroke()}
+function draw(){t+=.004;x.clearRect(0,0,w,h);
+ const cx=w/2,cy=h/2,base=Math.min(w,h);
+ for(let k=0;k<7;k++)hept(cx,cy,base*(.18+k*.07),t*(k%2?1:-1)*(.3+k*.05),.04+.015*(7-k));
+ for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+  const dx=p.x-m.x,dy=p.y-m.y,dd=dx*dx+dy*dy;if(dd<14000){p.x+=dx*.02;p.y+=dy*.02}}
+ for(let i=0;i<pts.length;i++){const a=pts[i];for(let j=i+1;j<pts.length;j++){const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,dd=dx*dx+dy*dy;
+  if(dd<12000){x.strokeStyle=`rgba(122,92,255,${.22*(1-dd/12000)})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+  x.fillStyle='rgba(0,255,178,.7)';x.fillRect(a.x-1,a.y-1,2,2)}
+ if(!R)requestAnimationFrame(draw)}
+draw();
+const msg='coming soon',el=document.getElementById('t');let i=0;
+setTimeout(function ty(){el.textContent=msg.slice(0,++i);if(i<msg.length)setTimeout(ty,90+Math.random()*80)},1700);
+const h1=document.body;if(!R)setInterval(()=>{h1.classList.add('glitch');setTimeout(()=>h1.classList.remove('glitch'),120+Math.random()*120)},3200);
+const clk=document.getElementById('clk');setInterval(()=>{clk.textContent=new Date().toISOString().slice(11,19)+' UTC'},1000);
+})();
+</script>
+</body>
+</html>
