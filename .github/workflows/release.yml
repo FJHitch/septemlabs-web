@@ -1,0 +1,33 @@
+name: Release
+
+# Cuando una entrega se fusiona en main con una versión nueva en el CHANGELOG,
+# crea la etiqueta vX.Y.Z y la Release de GitHub con su parte del CHANGELOG.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Etiquetar versión
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Crear etiqueta y Release si la versión es nueva
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(grep -m1 -oE "^## \[?[0-9]+\.[0-9]+\.[0-9]+" CHANGELOG.md | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")"
+          if git rev-parse "$v" >/dev/null 2>&1; then
+            echo "$v ya existe: este push no es una entrega nueva."; exit 0
+          fi
+          # Notas: la sección del CHANGELOG de esta versión.
+          awk -v v="${v#v}" '
+            /^##? \[?[0-9]+\.[0-9]+\.[0-9]+/ { if (found) exit; if (index($0, v)) { found=1; next } }
+            found { print }
+          ' CHANGELOG.md > notas.md
+          gh release create "$v" --target "$GITHUB_SHA" --title "$v" --notes-file notas.md
